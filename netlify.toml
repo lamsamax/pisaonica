@@ -1,11 +1,6 @@
-# pisaonica.html is written for claude.ai, which adds the <!doctype>/<head> wrapper itself.
-# For Netlify, wrap it into a complete dist/index.html at build time.
 [build]
-  publish = "dist"
-  command = """
-    mkdir -p dist && {
-      printf '%s' '<!doctype html><html lang="bs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
-      cat pisaonica.html;
-      printf '%s' '</body></html>';
-    } > dist/index.html
-  """
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

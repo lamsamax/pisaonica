@@ -1,9 +1,15 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pisaonica</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Putopisni blog. Samo za ludake.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23361D2E'/%3E%3Ccircle cx='44' cy='22' r='7' fill='%23D65780'/%3E%3Cpath d='M14 46 C 24 30, 34 50, 44 30' stroke='%236B9080' stroke-width='4' fill='none' stroke-dasharray='1 7' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Lora:ital,wght@0,400;0,600;1,400&family=Outfit:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
 <style>
-/* Layout: travel journal. A Midnight Violet masthead band with a dashed route; posts as postcards (featured one wide, rest in a grid); articles in a ~65ch column under a full-width cover. Every post carries a passport-style place stamp. */
+/* Layout: travel journal. A Midnight Violet masthead band with a dashed route; posts as postcards (first one wide, rest in a grid); articles in a ~65ch column under a full-width cover. Every post carries a passport-style place stamp. */
 :root {
   --teal: #6B9080;        /* Jungle Teal */
   --almond: #EFD2CB;      /* Almond Silk */
@@ -24,23 +30,21 @@
   --text: "Lora", Georgia, "Times New Roman", serif;
   --ui: "Outfit", "Segoe UI", system-ui, sans-serif;
   --mono: "Space Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --bg: #22121C; --surface: #2F1A28; --fg: #EFD2CB; --muted: #BB9FA4; --line: #462A3B;
     --link: #93BBAA; --rose: #E5759A; --teal: #7FA595; --band-bg: #170B13; --band-fg: #EFD2CB; --band-muted: #A88B92;
     --chip: #2C3A35; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
     color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #22121C; --surface: #2F1A28; --fg: #EFD2CB; --muted: #BB9FA4; --line: #462A3B;
-  --link: #93BBAA; --rose: #E5759A; --teal: #7FA595; --band-bg: #170B13; --band-fg: #EFD2CB; --band-muted: #A88B92;
-  --chip: #2C3A35; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
-  color-scheme: dark;
-}
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 18px; line-height: 1.65; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--band-bg); }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 18px; line-height: 1.65; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
 .inner {
   max-width: 68rem; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
@@ -79,6 +83,8 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; 
 .btn.danger { color: var(--rose); }
 .btn.danger:hover { background: var(--rose); color: #FFFFFF; border-color: var(--rose); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
+.linkbtn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.linkbtn:hover { color: var(--rose); }
 
 main { padding-block: 2rem 5rem; }
 
@@ -91,14 +97,19 @@ main { padding-block: 2rem 5rem; }
 .meta { font-family: var(--mono); font-size: .74rem; color: var(--muted); display: flex; gap: .3rem .9rem; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
 .badge { font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; padding: .12rem .5rem; border-radius: 4px; background: var(--almond); color: var(--violet); }
 .tag { color: var(--link); }
+.likes-mini { color: var(--rose); }
 
-/* Filters */
+/* Filters, sections */
 .filters { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
 .chip { font-family: var(--ui); font-size: .82rem; padding: .3rem .8rem; border-radius: 999px; border: 0; background: var(--chip); cursor: pointer; color: var(--fg); }
 .chip[aria-pressed="true"] { background: var(--teal); color: #FFFFFF; }
+.section-title { font-family: var(--mono); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 .9rem; display: flex; align-items: center; gap: .75rem; }
+.section-title::after { content: ""; flex: 1; border-top: 1.5px dashed var(--line); }
+.drafts { margin-bottom: 2.5rem; }
 
 /* Postcards */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; }
+.cardwrap { display: grid; gap: .5rem; align-content: start; min-width: 0; }
 .card { display: grid; grid-template-rows: auto 1fr; background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); color: inherit; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; min-width: 0; }
 .card:hover { transform: translateY(-3px); }
 .card:hover h2 { color: var(--rose); }
@@ -109,7 +120,8 @@ main { padding-block: 2rem 5rem; }
 .card .body { display: grid; gap: .55rem; padding: 1.1rem 1.25rem 1.35rem; align-content: start; min-width: 0; }
 .card h2 { font-size: 1.45rem; transition: color .15s; }
 .card .excerpt { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.card.featured { grid-template-rows: none; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin-bottom: 1.5rem; }
+.featured-wrap { margin-bottom: 1.5rem; }
+.card.featured { grid-template-rows: none; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .card.featured .pic, .card.featured .ph { aspect-ratio: auto; height: 100%; min-height: 20rem; }
 .card.featured .body { padding: 2rem; align-content: center; gap: .8rem; }
 .card.featured h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
@@ -120,6 +132,11 @@ main { padding-block: 2rem 5rem; }
   .card.featured .pic, .card.featured .ph { min-height: 0; aspect-ratio: 4 / 3; height: auto; }
   .card.featured .body { padding: 1.25rem; }
 }
+.order-ctl { display: flex; gap: .35rem; align-items: center; flex-wrap: wrap; font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+.order-ctl .pos { margin-right: auto; letter-spacing: .08em; }
+.order-ctl button { font-family: var(--ui); font-size: .8rem; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: .2rem .7rem; cursor: pointer; color: var(--fg); }
+.order-ctl button:hover:not(:disabled) { border-color: var(--teal); color: var(--teal); }
+.order-ctl button:disabled { opacity: .35; cursor: default; }
 .empty { padding: 3rem 0; display: grid; gap: .75rem; justify-items: start; max-width: 38rem; }
 .empty h2 { font-size: 1.8rem; }
 .empty p { margin: 0; color: var(--muted); }
@@ -147,6 +164,19 @@ main { padding-block: 2rem 5rem; }
 .prose img.inl { max-height: 1.6em; vertical-align: middle; }
 .dropcap > p:first-of-type::first-letter { font-family: var(--display); float: left; font-size: 3.8em; line-height: .82; padding: .08em .12em 0 0; color: var(--rose); }
 .art-foot { margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1.5px dashed var(--line); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.heart {
+  display: inline-flex; align-items: center; gap: .5rem; font-family: var(--ui); font-weight: 600; font-size: 1rem;
+  border: 1.5px solid var(--rose); color: var(--rose); background: transparent; border-radius: 999px; padding: .45rem 1rem .45rem .8rem; cursor: pointer;
+  font-variant-numeric: tabular-nums; transition: background .15s, color .15s;
+}
+.heart svg { width: 1.25rem; height: 1.25rem; }
+.heart svg path { fill: transparent; stroke: currentColor; stroke-width: 2; transition: fill .15s; }
+.heart[aria-pressed="true"] { background: var(--rose); color: #FFFFFF; }
+.heart[aria-pressed="true"] svg path { fill: currentColor; }
+.heart:hover { background: color-mix(in srgb, var(--rose) 12%, transparent); }
+.heart[aria-pressed="true"]:hover { background: var(--rose); filter: brightness(1.07); }
+.heart.pop svg { animation: pop .35s ease; }
+@keyframes pop { 40% { transform: scale(1.35); } }
 
 /* Editor */
 .editor { display: grid; gap: 1.1rem; }
@@ -172,19 +202,23 @@ main { padding-block: 2rem 5rem; }
 .cover-box img { width: 10rem; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
 .uploading { font-family: var(--mono); font-size: .74rem; color: var(--rose); }
 
-.settings { display: grid; gap: .8rem; background: var(--surface); border-radius: 14px; padding: 1.2rem; box-shadow: var(--shadow); margin-top: 1.5rem; }
+.panel { display: grid; gap: .8rem; background: var(--surface); border-radius: 14px; padding: 1.2rem; box-shadow: var(--shadow); margin-top: 1.5rem; max-width: 30rem; }
+.panel h2 { font-size: 1.4rem; }
+.panel .err { color: var(--rose); font-family: var(--ui); font-size: .9rem; margin: 0; }
 
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   background: var(--violet); color: var(--almond); font-family: var(--ui); font-weight: 600; font-size: .92rem;
-  padding: .6rem 1.2rem; border-radius: 999px; z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.2);
+  padding: .6rem 1.2rem; border-radius: 999px; z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: calc(100vw - 32px);
 }
 footer.site { border-top: 1.5px dashed var(--line); }
-footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); font-size: .72rem; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); font-size: .72rem; color: var(--muted); display: flex; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; }
 @media (max-width: 520px) { body { font-size: 17px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
+</head>
+<body>
 
 <header class="band">
   <svg class="route" viewBox="0 0 1200 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -210,7 +244,8 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
 </header>
 
 <div class="inner">
-  <section id="settings" class="settings" hidden>
+  <section id="settings" class="panel" hidden>
+    <h2>Postavke bloga</h2>
     <div class="field"><label for="set-name">Naziv bloga</label><input class="input" id="set-name" maxlength="60"></div>
     <div class="field"><label for="set-tag">Podnaslov</label><input class="input" id="set-tag" maxlength="140"></div>
     <div class="actions">
@@ -218,14 +253,28 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
       <button class="btn quiet" id="set-cancel" type="button">Zatvori</button>
     </div>
   </section>
+
+  <form id="login" class="panel" hidden>
+    <h2>Prijava</h2>
+    <div class="field"><label for="login-pw">Lozinka</label><input class="input" id="login-pw" type="password" autocomplete="current-password" required></div>
+    <p class="err" id="login-err" hidden></p>
+    <div class="actions">
+      <button class="btn primary" id="login-go" type="submit">Prijavi se</button>
+      <button class="btn quiet" id="login-cancel" type="button">Odustani</button>
+    </div>
+  </form>
 </div>
 
 <main class="inner" id="view"></main>
 
-<footer class="site"><div class="inner"><span id="foot"></span><span id="foot-places"></span></div></footer>
-<div class="toast" id="toast" hidden></div>
-<input type="file" id="file-img" accept="image/*" multiple hidden>
-<input type="file" id="file-cover" accept="image/*" hidden>
+<footer class="site"><div class="inner">
+  <span id="foot"></span>
+  <span id="foot-places"></span>
+  <span><button class="linkbtn" id="btn-login" type="button">Prijava</button><button class="linkbtn" id="btn-logout" type="button" hidden>Odjava</button></span>
+</div></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="file-img" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden>
+<input type="file" id="file-cover" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
 
 <script>
 (() => {
@@ -233,13 +282,37 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const DEFAULT_BLOG = { name: "Pisaonica", tagline: "Samo za ludake." };
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8 3.6 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.6 0 5.7 3.5 4.5 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>';
+
+  const ls = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+  };
+  let liked;
+  try { liked = new Set(JSON.parse(ls.get("pisaonica-liked") || "[]")); } catch { liked = new Set(); }
+  const saveLiked = () => ls.set("pisaonica-liked", JSON.stringify([...liked]));
 
   const state = {
-    db: null, assets: null, canEdit: false, loaded: false, slow: false, failed: false,
+    token: ls.get("pisaonica-token"), canEdit: false, loaded: false, slow: false, failed: false,
     posts: new Map(), drafts: new Map(),
     blog: { ...DEFAULT_BLOG },
-    view: { name: "list" }, filter: "sve", editing: null,
+    view: { name: "list" }, filter: "sve", editing: null, liking: new Set(),
   };
+
+  // ---------- API ----------
+  async function api(path, { method = "GET", json, body, headers = {} } = {}) {
+    const h = { ...headers };
+    if (state.token) h.authorization = "Bearer " + state.token;
+    if (json !== undefined) { h["content-type"] = "application/json"; body = JSON.stringify(json); }
+    const r = await fetch(path, { method, headers: h, body });
+    let data = null;
+    try { data = await r.json(); } catch {}
+    if (r.status === 401 && path !== "/api/login" && state.canEdit) {
+      logoutLocal(); toast("Prijava je istekla. Prijavi se ponovo.");
+    }
+    if (!r.ok) { const err = new Error(data?.error || "http_" + r.status); err.status = r.status; err.code = data?.error; throw err; }
+    return data;
+  }
 
   function fmtDate(iso) {
     if (!iso) return "";
@@ -255,12 +328,13 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
     return many;
   }
+  const newId = () => (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9]/g, "").slice(0, 20);
 
-  const blobUrl = (id) => /^[A-Za-z0-9_-]+$/.test(id || "") ? "/_blob/" + id : "";
-  // Escape-first formatting: ## naslov, > citat, - lista, **masno**, *kurziv*, `kod`, [tekst](https://...), ![opis](/_blob/id), ---
+  const imgUrl = (id) => /^[A-Za-z0-9_-]+$/.test(id || "") ? "/img/" + id : "";
+  // Escape-first formatting: ## naslov, > citat, - lista, **masno**, *kurziv*, `kod`, [tekst](https://...), ![opis](/img/id), ---
   function inline(s) {
     return s
-      .replace(/!\[([^\]]*)\]\((\/_blob\/[A-Za-z0-9_-]+)\)/g, '<img class="inl" src="$2" alt="$1" loading="lazy">')
+      .replace(/!\[([^\]]*)\]\((\/img\/[A-Za-z0-9_-]+)\)/g, '<img class="inl" src="$2" alt="$1" loading="lazy">')
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
@@ -276,9 +350,9 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
       if (t.startsWith("## ")) return `<h2>${inline(t.slice(3))}</h2>`;
       if (t.startsWith("# ")) return `<h2>${inline(t.slice(2))}</h2>`;
       const lines = t.split("\n");
-      if (lines.every(l => /^\s*!\[[^\]]*\]\(\/_blob\/[A-Za-z0-9_-]+\)\s*$/.test(l))) {
+      if (lines.every(l => /^\s*!\[[^\]]*\]\(\/img\/[A-Za-z0-9_-]+\)\s*$/.test(l))) {
         return lines.map(l => {
-          const m = /!\[([^\]]*)\]\((\/_blob\/[A-Za-z0-9_-]+)\)/.exec(l);
+          const m = /!\[([^\]]*)\]\((\/img\/[A-Za-z0-9_-]+)\)/.exec(l);
           return `<figure><img src="${m[2]}" alt="${m[1]}" loading="lazy">${m[1] ? `<figcaption>${m[1]}</figcaption>` : ""}</figure>`;
         }).join("");
       }
@@ -296,26 +370,28 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
   let toastT;
   function toast(msg) {
     const t = $("toast"); t.textContent = msg; t.hidden = false;
-    clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2400);
+    clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600);
   }
 
-  function allItems() {
-    const out = [];
-    state.posts.forEach((d, id) => out.push({ id, ...d, status: "pub" }));
-    if (state.canEdit) state.drafts.forEach((d, id) => out.push({ id, ...d, status: "draft" }));
-    const key = (p) => p.publishedAt || p.updatedAt || p.createdAt || "";
-    out.sort((a, b) => key(b).localeCompare(key(a)));
-    return out;
+  // ---------- Data helpers ----------
+  const dateKey = (p) => p.publishedAt || p.updatedAt || p.createdAt || "";
+  function publishedOrdered() {
+    return [...state.posts.values()].sort((a, b) => {
+      const ao = Number.isFinite(a.order) ? a.order : Infinity, bo = Number.isFinite(b.order) ? b.order : Infinity;
+      if (ao !== bo) return ao - bo;
+      return dateKey(b).localeCompare(dateKey(a));
+    });
   }
-  function find(id) {
-    if (state.posts.has(id)) return { id, ...state.posts.get(id), status: "pub" };
-    if (state.drafts.has(id)) return { id, ...state.drafts.get(id), status: "draft" };
-    return null;
-  }
+  function draftsOrdered() { return [...state.drafts.values()].sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || "")); }
+  function find(id) { return state.posts.get(id) || state.drafts.get(id) || null; }
   function places() {
     const set = new Map();
-    state.posts.forEach(p => { const k = (p.place || "").trim(); if (k) set.set(k.toLowerCase(), k); });
+    publishedOrdered().forEach(p => { const k = (p.place || "").trim(); if (k) set.set(k.toLowerCase(), k); });
     return [...set.values()];
+  }
+  function putLocal(p) {
+    state.posts.delete(p.id); state.drafts.delete(p.id);
+    (p.status === "pub" ? state.posts : state.drafts).set(p.id, p);
   }
 
   // ---------- Rendering ----------
@@ -324,6 +400,8 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     $("blog-tagline").textContent = state.blog.tagline || "";
     $("blog-tagline").hidden = !state.blog.tagline;
     $("tools").hidden = !state.canEdit;
+    $("btn-login").hidden = state.canEdit;
+    $("btn-logout").hidden = !state.canEdit;
     const n = state.posts.size, pl = places().length;
     $("stats").innerHTML = n
       ? `<span class="stat"><b>${n}</b> ${plural(n, "priča", "priče", "priča")}</span>${pl ? `<span class="stat"><b>${pl}</b> ${plural(pl, "mjesto", "mjesta", "mjesta")}</span>` : ""}`
@@ -338,59 +416,77 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     const v = state.view;
     if (v.name === "edit") return renderEditor();
     if (v.name === "post") return renderPost(v.id);
+    document.title = state.blog.name || DEFAULT_BLOG.name;
     renderList();
   }
 
   function cardHTML(p, featured) {
-    const cov = blobUrl(p.cover);
-    const date = fmtDate(p.publishedAt || p.updatedAt || p.createdAt);
+    const cov = imgUrl(p.cover);
+    const date = fmtDate(p.status === "pub" ? dateKey(p) : p.updatedAt);
     const pic = cov ? `<img class="pic" src="${cov}" alt="" loading="lazy">` : `<div class="ph">${esc(p.place || p.title || "Na putu")}</div>`;
     return `<a class="card${featured ? " featured" : ""}" href="#p-${esc(p.id)}" data-open="${esc(p.id)}">
       ${pic}
       <div class="body">
-        ${featured ? `<span class="latest">Najnovija priča</span>` : ""}
+        ${featured ? `<span class="latest">Izdvojena priča</span>` : ""}
         ${p.place ? `<div><span class="stamp">${esc(p.place)}</span></div>` : ""}
         <h2>${esc(p.title || "Bez naslova")}</h2>
         ${excerpt(p.body) ? `<p class="excerpt">${esc(excerpt(p.body, featured ? 320 : 200))}</p>` : ""}
-        <div class="meta">${p.status === "draft" ? `<span class="badge">nacrt</span>` : ""}<span>${esc(date)}</span><span>${readMin(p.body)} min čitanja</span></div>
+        <div class="meta">${p.status === "draft" ? `<span class="badge">nacrt</span>` : ""}<span>${esc(date)}</span><span>${readMin(p.body)} min čitanja</span>${p.status === "pub" && p.likes ? `<span class="likes-mini">♥ ${p.likes}</span>` : ""}</div>
       </div>
     </a>`;
+  }
+  function orderCtl(p, i, total) {
+    return `<div class="order-ctl" aria-label="Raspored">
+      <span class="pos">${i + 1}. od ${total}</span>
+      <button type="button" data-move="top" data-id="${esc(p.id)}" ${i === 0 ? "disabled" : ""} aria-label="Stavi na vrh">Na vrh</button>
+      <button type="button" data-move="up" data-id="${esc(p.id)}" ${i === 0 ? "disabled" : ""} aria-label="Pomjeri gore">↑</button>
+      <button type="button" data-move="down" data-id="${esc(p.id)}" ${i === total - 1 ? "disabled" : ""} aria-label="Pomjeri dolje">↓</button>
+    </div>`;
   }
 
   function renderList() {
     const view = $("view");
-    const items = allItems();
-    const tags = [...new Set(items.flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, "bs"));
-    let shown = items;
-    if (state.filter === "nacrti") shown = items.filter(i => i.status === "draft");
-    else if (state.filter !== "sve") shown = items.filter(i => (i.tags || []).includes(state.filter));
+    const pubs = publishedOrdered();
+    const drafts = state.canEdit ? draftsOrdered() : [];
+    const tags = [...new Set(pubs.flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, "bs"));
+    const filtering = state.filter !== "sve";
+    const shown = filtering ? pubs.filter(i => (i.tags || []).includes(state.filter)) : pubs;
+    const ordering = state.canEdit && !filtering && pubs.length > 1;
 
     let html = "";
-    if (items.length && (tags.length || (state.canEdit && state.drafts.size))) {
-      html += `<div class="filters" role="toolbar" aria-label="Filter">`;
-      html += `<button class="chip" data-filter="sve" aria-pressed="${state.filter === "sve"}">Sve priče</button>`;
-      if (state.canEdit && state.drafts.size) html += `<button class="chip" data-filter="nacrti" aria-pressed="${state.filter === "nacrti"}">Nacrti (${state.drafts.size})</button>`;
+    if (tags.length) {
+      html += `<div class="filters" role="toolbar" aria-label="Filter po oznaci">`;
+      html += `<button class="chip" data-filter="sve" aria-pressed="${!filtering}">Sve priče</button>`;
       tags.forEach(t => html += `<button class="chip" data-filter="${esc(t)}" aria-pressed="${state.filter === t}">#${esc(t)}</button>`);
       html += `</div>`;
     }
 
+    if (drafts.length && !filtering) {
+      html += `<section class="drafts"><h2 class="section-title">Nacrti · vidiš ih samo ti</h2><div class="grid">${drafts.map(p => `<div class="cardwrap">${cardHTML(p, false)}</div>`).join("")}</div></section>`;
+    }
+
     if (!shown.length) {
       if (!state.loaded && !state.failed) {
-        html += `<div class="empty"><p>${state.slow ? "Priče se još ne mogu učitati. Provjeri vezu, stranica će ih prikazati čim stignu." : "Učitavam priče…"}</p></div>`;
+        html += `<div class="empty"><p>${state.slow ? "Priče se još učitavaju. Provjeri vezu ako ovo potraje." : "Učitavam priče…"}</p></div>`;
       } else if (state.failed) {
-        html += `<div class="empty"><h2>Priče trenutno nisu dostupne</h2><p>Otvori stranicu ponovo malo kasnije.</p></div>`;
+        html += `<div class="empty"><h2>Priče se trenutno ne mogu učitati</h2><p>Osvježi stranicu za minut.</p></div>`;
       } else if (state.canEdit) {
-        html += `<div class="empty"><h2>Prvo putovanje čeka da bude zapisano</h2><p>Ovdje će se pojaviti tvoje priče kao razglednice, najnovija na vrhu. Nacrte vidiš samo ti dok ih ne objaviš.</p><button class="btn primary" data-act="new" type="button">Napiši prvu priču</button></div>`;
+        html += `<div class="empty"><h2>${drafts.length ? "Još nijedna priča nije objavljena" : "Prvo putovanje čeka da bude zapisano"}</h2><p>Objavljene priče se ovdje pojavljuju kao razglednice. Redoslijed mijenjaš strelicama ispod svake razglednice, a prva je izdvojena i velika.</p><button class="btn primary" data-act="new" type="button">Napiši priču</button></div>`;
       } else {
         html += `<div class="empty"><h2>Još nema objavljenih priča</h2><p>Svrati ponovo uskoro.</p></div>`;
       }
     } else {
+      if (drafts.length && !filtering) html += `<h2 class="section-title">Objavljeno</h2>`;
       const [first, ...rest] = shown;
-      html += cardHTML(first, true);
-      if (rest.length) html += `<div class="grid">${rest.map(p => cardHTML(p, false)).join("")}</div>`;
+      html += `<div class="cardwrap featured-wrap">${cardHTML(first, true)}${ordering ? orderCtl(first, 0, pubs.length) : ""}</div>`;
+      if (rest.length) html += `<div class="grid">${rest.map((p, i) => `<div class="cardwrap">${cardHTML(p, false)}${ordering ? orderCtl(p, i + 1, pubs.length) : ""}</div>`).join("")}</div>`;
     }
-    if (state.loaded && state.slow) html += `<p class="notice">Prikaz možda nije najnoviji.</p>`;
     view.innerHTML = html;
+  }
+
+  function heartHTML(p) {
+    const on = liked.has(p.id);
+    return `<button class="heart" type="button" data-like="${esc(p.id)}" aria-pressed="${on}" aria-label="${on ? "Ukloni srce" : "Ostavi srce"}">${HEART}<span>${p.likes || 0}</span></button>`;
   }
 
   function renderPost(id) {
@@ -402,7 +498,7 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
       return;
     }
     document.title = `${p.title || "Bez naslova"} · ${state.blog.name || DEFAULT_BLOG.name}`;
-    const cov = blobUrl(p.cover);
+    const cov = imgUrl(p.cover);
     const edited = p.updatedAt && p.publishedAt && p.updatedAt.slice(0, 10) !== p.publishedAt.slice(0, 10);
     view.innerHTML = `<div class="read">
       <button class="back" data-act="home" type="button">← Sve priče</button>
@@ -410,10 +506,10 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
         ${cov ? `<img class="hero-img" src="${cov}" alt="">` : ""}
         ${p.place ? `<span class="stamp">${esc(p.place)}</span>` : ""}
         <h1 class="title">${esc(p.title || "Bez naslova")}</h1>
-        <div class="meta" style="margin-bottom:2rem">${p.status === "draft" ? `<span class="badge">nacrt</span>` : ""}<span>${esc(fmtDate(p.publishedAt || p.createdAt))}</span><span>${readMin(p.body)} min čitanja</span><span>${words(p.body)} riječi</span></div>
+        <div class="meta" style="margin-bottom:2rem">${p.status === "draft" ? `<span class="badge">nacrt</span>` : ""}<span>${esc(fmtDate(p.status === "pub" ? p.publishedAt : p.updatedAt))}</span><span>${readMin(p.body)} min čitanja</span><span>${words(p.body)} riječi</span></div>
         <div class="prose dropcap">${md(p.body)}</div>
         <div class="art-foot">
-          <div class="meta">${(p.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join("")}${edited ? `<span>izmijenjeno ${esc(fmtDate(p.updatedAt))}</span>` : ""}</div>
+          <div class="actions">${p.status === "pub" ? heartHTML(p) : ""}<div class="meta">${(p.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join("")}${edited ? `<span>izmijenjeno ${esc(fmtDate(p.updatedAt))}</span>` : ""}</div></div>
           ${state.canEdit ? `<button class="btn" data-act="edit" data-id="${esc(p.id)}" type="button">Uredi</button>` : ""}
         </div>
       </article></div>`;
@@ -437,15 +533,14 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     } catch { return file; }
   }
   async function uploadImage(file) {
-    if (!state.assets) { toast("Dodavanje slika ovdje nije dostupno."); return null; }
-    if (!/^image\//.test(file.type)) { toast("Izaberi sliku (JPG, PNG, WebP ili GIF)."); return null; }
+    if (!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type)) { toast("Izaberi sliku (JPG, PNG, WebP ili GIF)."); return null; }
     const e = state.editing; e.uploading++; renderUploadState();
     try {
       const blob = await shrink(file);
-      const res = await state.assets.upload(blob);
+      const res = await api("/api/images", { method: "POST", body: blob, headers: { "content-type": blob.type || file.type } });
       return res.id;
     } catch (err) {
-      toast(err?.code === "unsupported_type" && err.message ? err.message : "Slika nije dodana. Pokušaj ponovo.");
+      toast(err.code === "too_large" ? "Slika je prevelika (najviše 5 MB)." : err.status === 401 ? "Prijavi se ponovo pa dodaj sliku." : "Slika nije dodana. Pokušaj ponovo.");
       return null;
     } finally { e.uploading--; renderUploadState(); }
   }
@@ -470,7 +565,7 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
   async function addBodyImages(files) {
     for (const f of files) {
       const id = await uploadImage(f);
-      if (id && state.editing) insertAtCursor(`![](/_blob/${id})`);
+      if (id && state.editing) insertAtCursor(`![](/img/${id})`);
     }
   }
 
@@ -479,6 +574,7 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     const e = state.editing;
     const view = $("view");
     const isPub = e.status === "pub";
+    document.title = (e.title || "Nova priča") + " · uređivanje";
     view.innerHTML = `<div class="read">
       <button class="back" data-act="cancel" type="button">← Nazad</button>
       <div class="editor">
@@ -497,7 +593,7 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
         <div class="field">
           <span class="lbl">Naslovna slika</span>
           <div class="cover-box">
-            ${blobUrl(e.cover) ? `<img src="${blobUrl(e.cover)}" alt="Naslovna slika">` : ""}
+            ${imgUrl(e.cover) ? `<img src="${imgUrl(e.cover)}" alt="Naslovna slika">` : ""}
             <button class="btn quiet" type="button" data-act="pick-cover">${e.cover ? "Promijeni" : "Izaberi sliku"}</button>
             ${e.cover ? `<button class="btn quiet" type="button" data-act="rm-cover">Ukloni</button>` : ""}
           </div>
@@ -506,7 +602,7 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
           <div class="ed-bar"><label class="lbl" for="ed-body">Priča</label>
             <span class="actions"><span class="uploading" id="up-state" hidden></span><button class="btn quiet" type="button" data-act="pick-img">Dodaj sliku</button></span></div>
           <textarea class="area" id="ed-body" placeholder="Opiši mjesto, ljude, ukuse i mirise tog puta… Sliku možeš i prevući ili zalijepiti ovdje."></textarea>
-          <div class="help">Prazan red = novi pasus · <code>![opis](…)</code> slika s opisom ispod · <code>## Podnaslov</code> · <code>**masno**</code> · <code>*kurziv*</code> · <code>&gt; citat</code> · <code>- stavka</code> · <code>[link](https://…)</code> · <code>---</code> razdjelnik</div>
+          <div class="help">Prazan red = novi pasus · <code>![opis](…)</code> slika s opisom ispod · <code>## Podnaslov</code> · <code>**masno**</code> · <code>*kurziv*</code> · <code>&gt; citat</code> · <code>- stavka</code> · <code>[link](https://…)</code> · <code>---</code> razdjelnik · Ctrl+S čuva</div>
         </div>
         <div class="preview prose dropcap" id="ed-preview" ${e.mode === "preview" ? "" : "hidden"}></div>
         <div class="actions" id="ed-actions"></div>
@@ -517,7 +613,6 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     $("ed-tags").value = e.tags;
     if (e.mode === "preview") $("ed-preview").innerHTML = md(e.body) || `<p style="color:var(--muted)">Nema teksta za pregled.</p>`;
     renderUploadState();
-    if (!state.assets) view.querySelectorAll('[data-act="pick-img"],[data-act="pick-cover"]').forEach(b => b.hidden = true);
     if (e.status === "new" && e.mode === "write" && !e.title) $("ed-title").focus();
   }
 
@@ -545,7 +640,6 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
   // ---------- Navigation ----------
   function go(view, push = true) {
     state.view = view;
-    if (view.name !== "post") document.title = "Pisaonica";
     if (push) {
       const h = view.name === "post" ? `#p-${view.id}` : "";
       if (location.hash !== h) {
@@ -556,8 +650,8 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     window.scrollTo(0, 0);
   }
   function fromHash() {
-    const m = /^#p-([A-Za-z0-9_-]+)$/.exec(location.hash);
     if (state.view.name === "edit") return;
+    const m = /^#p-([A-Za-z0-9_-]+)$/.exec(location.hash);
     state.view = m ? { name: "post", id: m[1] } : { name: "list" };
     render();
   }
@@ -575,24 +669,21 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
 
   async function persist(target) { // target: "draft" | "pub"
     const e = state.editing;
+    if (!e || e.busy) return;
     collectEditor();
     if (!e.title && !e.body.trim()) { toast("Dodaj naslov ili tekst prije čuvanja."); return; }
-    if (!state.db) { toast("Čuvanje trenutno nije dostupno."); return; }
     e.busy = true; renderActions();
-    const now = new Date().toISOString();
     const prev = e.id ? find(e.id) : null;
-    const id = e.id || state.db.collection("posts").doc().id;
-    const body = {
-      title: e.title, place: e.place, body: e.body, tags: tagList(e.tags), cover: e.cover || null,
-      createdAt: prev?.createdAt || now, updatedAt: now,
-    };
-    if (target === "pub") body.publishedAt = prev?.publishedAt || now;
-    else if (prev?.publishedAt) body.publishedAt = prev.publishedAt;
+    const id = e.id || newId();
+    let order = prev?.order;
+    if (target === "pub" && prev?.status !== "pub") {
+      const orders = publishedOrdered().map(p => p.order).filter(Number.isFinite);
+      order = (orders.length ? Math.min(...orders) : 0) - 1; // newly published goes to the top
+    }
+    const body = { title: e.title, place: e.place, body: e.body, tags: tagList(e.tags), cover: e.cover || null, status: target, order: Number.isFinite(order) ? order : null };
     try {
-      await state.db.doc(`${target === "pub" ? "posts" : "drafts"}/${id}`).set(body);
-      const from = e.status === "pub" ? "posts" : e.status === "draft" ? "drafts" : null;
-      const to = target === "pub" ? "posts" : "drafts";
-      if (from && from !== to) await state.db.doc(`${from}/${id}`).delete();
+      const saved = await api(`/api/posts/${id}`, { method: "PUT", json: body });
+      putLocal(saved);
       const was = e.status;
       e.id = id; e.status = target; e.busy = false;
       if (target === "pub") {
@@ -604,25 +695,92 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
       }
     } catch (err) {
       e.busy = false; renderActions();
-      toast(err?.code === "quota_exceeded" ? "Prostor je pun. Obriši stare priče pa pokušaj ponovo." :
-            err?.code === "invalid_argument" ? "Nemaš dozvolu za uređivanje ovog bloga." :
-            "Čuvanje nije uspjelo. Pokušaj ponovo.");
+      if (err.status !== 401) toast("Čuvanje nije uspjelo. Provjeri vezu i pokušaj ponovo.");
     }
   }
   async function remove() {
     const e = state.editing;
     e.busy = true; renderActions();
     try {
-      await state.db.doc(`${e.status === "pub" ? "posts" : "drafts"}/${e.id}`).delete();
+      await api(`/api/posts/${e.id}`, { method: "DELETE" });
+      state.posts.delete(e.id); state.drafts.delete(e.id);
       state.editing = null; toast("Priča obrisana"); go({ name: "list" });
-    } catch { e.busy = false; renderActions(); toast("Brisanje nije uspjelo. Pokušaj ponovo."); }
+    } catch (err) { e.busy = false; renderActions(); if (err.status !== 401) toast("Brisanje nije uspjelo. Pokušaj ponovo."); }
   }
+
+  async function move(id, dir) {
+    const list = publishedOrdered().map(p => p.id);
+    const i = list.indexOf(id); if (i < 0) return;
+    const j = dir === "top" ? 0 : dir === "up" ? i - 1 : i + 1;
+    if (j < 0 || j >= list.length || j === i) return;
+    list.splice(i, 1); list.splice(j, 0, id);
+    list.forEach((pid, k) => { const p = state.posts.get(pid); if (p) state.posts.set(pid, { ...p, order: k }); });
+    renderList();
+    try { await api("/api/order", { method: "POST", json: { ids: list } }); }
+    catch (err) { if (err.status !== 401) toast("Redoslijed nije sačuvan. Osvježi stranicu."); }
+  }
+
+  async function toggleLike(id, btn) {
+    const p = state.posts.get(id);
+    if (!p || state.liking.has(id)) return;
+    state.liking.add(id);
+    const on = !liked.has(id);
+    on ? liked.add(id) : liked.delete(id); saveLiked();
+    const optimistic = Math.max(0, (p.likes || 0) + (on ? 1 : -1));
+    state.posts.set(id, { ...p, likes: optimistic });
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(on));
+      btn.setAttribute("aria-label", on ? "Ukloni srce" : "Ostavi srce");
+      btn.querySelector("span").textContent = optimistic;
+      btn.classList.remove("pop"); if (on) { void btn.offsetWidth; btn.classList.add("pop"); }
+    }
+    try {
+      const r = await api(`/api/likes/${id}`, { method: "POST", json: { delta: on ? 1 : -1 } });
+      const cur = state.posts.get(id); if (cur) state.posts.set(id, { ...cur, likes: r.count });
+      if (btn && btn.isConnected) btn.querySelector("span").textContent = r.count;
+    } catch {
+      on ? liked.delete(id) : liked.add(id); saveLiked();
+      state.posts.set(id, p);
+      if (btn && btn.isConnected) { btn.setAttribute("aria-pressed", String(!on)); btn.querySelector("span").textContent = p.likes || 0; }
+      toast("Srce nije sačuvano. Pokušaj ponovo.");
+    } finally { state.liking.delete(id); }
+  }
+
+  // ---------- Login ----------
+  function logoutLocal() {
+    state.token = null; state.canEdit = false; ls.set("pisaonica-token", null);
+    state.drafts.clear(); state.editing = null;
+    if (state.view.name === "edit" || (state.view.name === "post" && !state.posts.has(state.view.id))) state.view = { name: "list" };
+    $("settings").hidden = true;
+    render();
+  }
+  $("btn-login").addEventListener("click", () => {
+    const f = $("login"); f.hidden = false; $("login-err").hidden = true; $("login-pw").value = ""; $("login-pw").focus();
+    f.scrollIntoView({ block: "nearest" });
+  });
+  $("login-cancel").addEventListener("click", () => $("login").hidden = true);
+  $("login").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const btn = $("login-go"); btn.disabled = true;
+    try {
+      const r = await api("/api/login", { method: "POST", json: { password: $("login-pw").value } });
+      state.token = r.token; ls.set("pisaonica-token", r.token); state.canEdit = true;
+      $("login").hidden = true; toast("Prijava uspjela. Možeš pisati.");
+      await load();
+    } catch (err) {
+      const e = $("login-err"); e.hidden = false;
+      e.textContent = err.code === "wrong_password" ? "Pogrešna lozinka." : err.code === "no_password_set" ? "Lozinka još nije postavljena u Netlifyju (ADMIN_PASSWORD)." : "Prijava nije uspjela. Pokušaj ponovo.";
+    } finally { btn.disabled = false; }
+  });
+  $("btn-logout").addEventListener("click", () => { logoutLocal(); toast("Odjava uspjela"); });
 
   // ---------- Events ----------
   function openNew() { state.editing = newDraftObj(); $("settings").hidden = true; go({ name: "edit" }, false); }
   document.addEventListener("click", (ev) => {
-    const t = ev.target.closest("[data-act],[data-open],[data-filter],[data-mode]");
+    const t = ev.target.closest("[data-act],[data-open],[data-filter],[data-mode],[data-move],[data-like]");
     if (!t) return;
+    if (t.dataset.like) { toggleLike(t.dataset.like, t); return; }
+    if (t.dataset.move) { move(t.dataset.id, t.dataset.move); return; }
     if (t.dataset.open) { ev.preventDefault(); go({ name: "post", id: t.dataset.open }); return; }
     if (t.dataset.filter) { state.filter = state.filter === t.dataset.filter && t.dataset.filter !== "sve" ? "sve" : t.dataset.filter; render(); return; }
     if (t.dataset.mode) { collectEditor(); state.editing.mode = t.dataset.mode; renderEditor(); return; }
@@ -659,6 +817,13 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
       ev.preventDefault(); persist(state.editing.status === "pub" ? "pub" : "draft");
     }
   });
+  window.addEventListener("beforeunload", (ev) => {
+    const e = state.editing; if (!e) return;
+    collectEditor();
+    const p = e.id ? find(e.id) : null;
+    const dirty = p ? (p.title !== e.title || p.body !== e.body || (p.place || "") !== e.place) : (e.title || e.body.trim());
+    if (dirty) { ev.preventDefault(); ev.returnValue = ""; }
+  });
   $("file-img").addEventListener("change", (ev) => {
     const files = [...ev.target.files]; ev.target.value = "";
     if (state.editing && files.length) addBodyImages(files);
@@ -671,69 +836,53 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
     if (id && state.editing) { collectEditor(); state.editing.cover = id; renderEditor(); }
   });
   document.addEventListener("paste", (ev) => {
-    if (ev.target.id !== "ed-body" || !state.assets) return;
+    if (ev.target.id !== "ed-body") return;
     const files = [...(ev.clipboardData?.files || [])].filter(f => f.type.startsWith("image/"));
     if (files.length) { ev.preventDefault(); addBodyImages(files); }
   });
-  document.addEventListener("dragover", (ev) => {
-    if (ev.target.id === "ed-body" && state.assets) { ev.preventDefault(); ev.target.classList.add("drop"); }
-  });
+  document.addEventListener("dragover", (ev) => { if (ev.target.id === "ed-body") { ev.preventDefault(); ev.target.classList.add("drop"); } });
   document.addEventListener("dragleave", (ev) => { if (ev.target.id === "ed-body") ev.target.classList.remove("drop"); });
   document.addEventListener("drop", (ev) => {
-    if (ev.target.id !== "ed-body" || !state.assets) return;
+    if (ev.target.id !== "ed-body") return;
     ev.target.classList.remove("drop");
     const files = [...(ev.dataTransfer?.files || [])].filter(f => f.type.startsWith("image/"));
     if (files.length) { ev.preventDefault(); addBodyImages(files); }
   });
   $("btn-new").addEventListener("click", openNew);
-  $("blog-name").addEventListener("click", (ev) => { ev.preventDefault(); if (state.view.name !== "edit") go({ name: "list" }); });
+  $("blog-name").addEventListener("click", (ev) => { ev.preventDefault(); if (state.view.name !== "edit") { state.filter = "sve"; go({ name: "list" }); } });
   $("btn-settings").addEventListener("click", () => {
     const s = $("settings"); s.hidden = !s.hidden;
     if (!s.hidden) { $("set-name").value = state.blog.name || ""; $("set-tag").value = state.blog.tagline || ""; $("set-name").focus(); }
   });
   $("set-cancel").addEventListener("click", () => $("settings").hidden = true);
   $("set-save").addEventListener("click", async () => {
-    if (!state.db) return;
     const blog = { name: $("set-name").value.trim() || DEFAULT_BLOG.name, tagline: $("set-tag").value.trim() };
-    try { await state.db.doc("meta/blog").set(blog); state.blog = blog; render(); $("settings").hidden = true; toast("Postavke sačuvane"); }
-    catch { toast("Postavke nisu sačuvane. Pokušaj ponovo."); }
+    try { state.blog = await api("/api/meta", { method: "PUT", json: blog }); render(); $("settings").hidden = true; toast("Postavke sačuvane"); }
+    catch (err) { if (err.status !== 401) toast("Postavke nisu sačuvane. Pokušaj ponovo."); }
   });
 
   // ---------- Boot ----------
+  async function load() {
+    const timer = setTimeout(() => { state.slow = true; if (!state.loaded) render(); }, 8000);
+    try {
+      const [list, meta] = await Promise.all([api("/api/posts"), api("/api/meta").catch(() => ({}))]);
+      state.posts.clear(); state.drafts.clear();
+      (list || []).forEach(putLocal);
+      if (meta && meta.name) state.blog = { name: meta.name, tagline: meta.tagline ?? "" };
+      state.loaded = true; state.failed = false;
+    } catch { state.failed = true; }
+    clearTimeout(timer);
+    render();
+  }
   fromHash();
   (async () => {
-    try {
-      const user = await window.claude?.use?.("user");
-      state.canEdit = !!(user && await user.canEdit());
-    } catch { state.canEdit = false; }
-    if (state.canEdit) {
-      try { state.assets = await window.claude?.use?.("assets"); } catch { state.assets = null; }
+    if (state.token) {
+      try { state.canEdit = !!(await api("/api/session")).admin; } catch { state.canEdit = false; }
+      if (!state.canEdit) { state.token = null; ls.set("pisaonica-token", null); }
     }
-    render();
-
-    let db = null;
-    try { db = await window.claude?.use?.("db"); } catch { db = null; }
-    if (!db) { state.failed = true; render(); return; }
-    state.db = db;
-
-    let pending = 2 + (state.canEdit ? 1 : 0);
-    const timer = setTimeout(() => { state.slow = true; render(); }, 10000);
-    const settle = (snap) => {
-      if (snap.metadata.fromCache) return;
-      if (--pending <= 0 && !state.loaded) { state.loaded = true; state.slow = false; clearTimeout(timer); }
-    };
-    const onErr = () => { clearTimeout(timer); state.loaded = true; render(); };
-    const refresh = () => { if (state.view.name !== "edit") render(); else renderHeader(); };
-    const sync = (map) => (snap) => {
-      map.clear(); snap.docs.forEach(d => map.set(d.id, d.data()));
-      settle(snap); refresh();
-    };
-    db.collection("posts").onSnapshot(sync(state.posts), onErr);
-    if (state.canEdit) db.collection("drafts").onSnapshot(sync(state.drafts), onErr);
-    db.doc("meta/blog").onSnapshot((snap) => {
-      if (snap.exists) state.blog = { ...state.blog, ...snap.data() };
-      settle(snap); refresh();
-    }, onErr);
+    await load();
   })();
 })();
 </script>
+</body>
+</html>
