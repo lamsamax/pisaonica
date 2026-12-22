@@ -204,7 +204,7 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
       </div>
     </div>
     <h1><a href="#" id="blog-name">Pisaonica</a></h1>
-    <p class="tagline" id="blog-tagline">Mjesta, ljudi i putevi između njih.</p>
+    <p class="tagline" id="blog-tagline">Samo za ludake.</p>
     <div class="stats" id="stats"></div>
   </div>
 </header>
@@ -232,7 +232,7 @@ footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); fon
   const MONTHS = ["januara","februara","marta","aprila","maja","juna","jula","augusta","septembra","oktobra","novembra","decembra"];
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const DEFAULT_BLOG = { name: "Pisaonica", tagline: "Mjesta, ljudi i putevi između njih." };
+  const DEFAULT_BLOG = { name: "Pisaonica", tagline: "Samo za ludake." };
 
   const state = {
     db: null, assets: null, canEdit: false, loaded: false, slow: false, failed: false,
