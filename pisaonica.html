@@ -1,0 +1,739 @@
+<title>Pisaonica</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Lora:ital,wght@0,400;0,600;1,400&family=Outfit:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: travel journal. A Midnight Violet masthead band with a dashed route; posts as postcards (featured one wide, rest in a grid); articles in a ~65ch column under a full-width cover. Every post carries a passport-style place stamp. */
+:root {
+  --teal: #6B9080;        /* Jungle Teal */
+  --almond: #EFD2CB;      /* Almond Silk */
+  --violet: #361D2E;      /* Midnight Violet */
+  --rose: #D65780;        /* Blush Rose */
+  --bg: #FBF2EF;
+  --surface: #FFFFFF;
+  --fg: #361D2E;
+  --muted: #74606B;
+  --line: #EBD5CF;
+  --link: #47705F;
+  --band-bg: #361D2E;
+  --band-fg: #EFD2CB;
+  --band-muted: #BFA0A6;
+  --chip: #E3ECE8;
+  --shadow: 0 1px 2px rgba(54,29,46,.06), 0 8px 24px rgba(54,29,46,.08);
+  --display: "Caprasimo", Georgia, serif;
+  --text: "Lora", Georgia, "Times New Roman", serif;
+  --ui: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --mono: "Space Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #22121C; --surface: #2F1A28; --fg: #EFD2CB; --muted: #BB9FA4; --line: #462A3B;
+    --link: #93BBAA; --rose: #E5759A; --teal: #7FA595; --band-bg: #170B13; --band-fg: #EFD2CB; --band-muted: #A88B92;
+    --chip: #2C3A35; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #22121C; --surface: #2F1A28; --fg: #EFD2CB; --muted: #BB9FA4; --line: #462A3B;
+  --link: #93BBAA; --rose: #E5759A; --teal: #7FA595; --band-bg: #170B13; --band-fg: #EFD2CB; --band-muted: #A88B92;
+  --chip: #2C3A35; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 18px; line-height: 1.65; }
+.inner {
+  max-width: 68rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--link); }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; line-height: 1.12; margin: 0; }
+
+/* Masthead band */
+.band { background: var(--band-bg); color: var(--band-fg); position: relative; overflow: hidden; }
+.band .inner { position: relative; z-index: 1; padding-block: 1.25rem 2.5rem; display: grid; gap: .6rem; }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.mast-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.kicker { font-family: var(--mono); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--band-muted); }
+.band h1 { font-size: clamp(3rem, 11vw, 6rem); letter-spacing: -.01em; line-height: .95; }
+.band h1 a { color: inherit; text-decoration: none; }
+.tagline { font-style: italic; color: var(--band-muted); margin: 0; font-size: 1.1rem; max-width: 36rem; }
+.stats { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .9rem; }
+.stat { font-family: var(--mono); font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; padding: .3rem .75rem; border-radius: 999px; border: 1px solid rgba(239,210,203,.28); color: var(--band-fg); font-variant-numeric: tabular-nums; }
+.stat b { color: var(--rose); font-weight: 700; }
+.tools { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+.btn {
+  font-family: var(--ui); font-size: .92rem; font-weight: 600;
+  border: 1.5px solid currentColor; background: transparent; border-radius: 999px;
+  padding: .5rem 1.1rem; cursor: pointer; line-height: 1.2; color: var(--fg);
+}
+.btn:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary { background: var(--rose); border-color: var(--rose); color: #FFFFFF; }
+.btn.primary:hover { filter: brightness(1.07); background: var(--rose); color: #FFFFFF; }
+.btn.quiet { border-color: var(--line); }
+.btn.on-band { color: var(--band-fg); border-color: rgba(239,210,203,.4); }
+.btn.on-band:hover { background: var(--band-fg); color: var(--band-bg); border-color: var(--band-fg); }
+.btn.danger { color: var(--rose); }
+.btn.danger:hover { background: var(--rose); color: #FFFFFF; border-color: var(--rose); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+main { padding-block: 2rem 5rem; }
+
+/* Stamp */
+.stamp {
+  display: inline-block; font-family: var(--mono); font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--rose); border: 1.5px dashed var(--rose); border-radius: 6px; padding: .2rem .55rem; transform: rotate(-2.5deg); line-height: 1.4;
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.meta { font-family: var(--mono); font-size: .74rem; color: var(--muted); display: flex; gap: .3rem .9rem; flex-wrap: wrap; align-items: center; font-variant-numeric: tabular-nums; }
+.badge { font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; padding: .12rem .5rem; border-radius: 4px; background: var(--almond); color: var(--violet); }
+.tag { color: var(--link); }
+
+/* Filters */
+.filters { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.chip { font-family: var(--ui); font-size: .82rem; padding: .3rem .8rem; border-radius: 999px; border: 0; background: var(--chip); cursor: pointer; color: var(--fg); }
+.chip[aria-pressed="true"] { background: var(--teal); color: #FFFFFF; }
+
+/* Postcards */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem; }
+.card { display: grid; grid-template-rows: auto 1fr; background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); color: inherit; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease; min-width: 0; }
+.card:hover { transform: translateY(-3px); }
+.card:hover h2 { color: var(--rose); }
+.card .pic { aspect-ratio: 4 / 3; width: 100%; max-width: 100%; object-fit: cover; display: block; background: var(--line); }
+.card .ph { aspect-ratio: 4 / 3; display: grid; place-items: center; padding: 1rem; text-align: center;
+  background: repeating-linear-gradient(135deg, var(--teal) 0 14px, color-mix(in srgb, var(--teal) 88%, var(--violet)) 14px 28px);
+  color: var(--almond); font-family: var(--display); font-size: 1.7rem; line-height: 1.1; overflow-wrap: anywhere; }
+.card .body { display: grid; gap: .55rem; padding: 1.1rem 1.25rem 1.35rem; align-content: start; min-width: 0; }
+.card h2 { font-size: 1.45rem; transition: color .15s; }
+.card .excerpt { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card.featured { grid-template-rows: none; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); margin-bottom: 1.5rem; }
+.card.featured .pic, .card.featured .ph { aspect-ratio: auto; height: 100%; min-height: 20rem; }
+.card.featured .body { padding: 2rem; align-content: center; gap: .8rem; }
+.card.featured h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
+.card.featured .excerpt { -webkit-line-clamp: 5; font-size: 1rem; }
+.latest { font-family: var(--mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+@media (max-width: 760px) {
+  .card.featured { grid-template-columns: 1fr; }
+  .card.featured .pic, .card.featured .ph { min-height: 0; aspect-ratio: 4 / 3; height: auto; }
+  .card.featured .body { padding: 1.25rem; }
+}
+.empty { padding: 3rem 0; display: grid; gap: .75rem; justify-items: start; max-width: 38rem; }
+.empty h2 { font-size: 1.8rem; }
+.empty p { margin: 0; color: var(--muted); }
+.notice { font-family: var(--mono); font-size: .78rem; color: var(--muted); margin-top: 1rem; }
+
+/* Article */
+.read { max-width: 44rem; margin: 0 auto; }
+.back { font-family: var(--ui); font-weight: 600; font-size: .95rem; display: inline-flex; gap: .35rem; background: none; border: 0; padding: 0; cursor: pointer; color: var(--link); margin-bottom: 1.25rem; }
+.hero-img { width: 100%; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; display: block; background: var(--line); margin-bottom: 1.75rem; box-shadow: var(--shadow); }
+.article h1.title { font-size: clamp(2.2rem, 6.5vw, 3.6rem); margin: .9rem 0 .8rem; }
+.prose { max-width: 65ch; }
+.prose p { margin: 0 0 1.15em; }
+.prose h2 { font-size: 1.7rem; margin: 1.8em 0 .55em; color: var(--fg); }
+.prose h3 { font-family: var(--ui); font-weight: 600; font-size: 1.2rem; margin: 1.5em 0 .5em; }
+.prose blockquote { margin: 1.5em 0; padding: .2rem 0 .2rem 1.2rem; border-left: 4px solid var(--teal); font-style: italic; font-size: 1.12em; color: var(--muted); }
+.prose ul, .prose ol { padding-left: 1.3rem; margin: 0 0 1.15em; }
+.prose li::marker { color: var(--rose); }
+.prose hr { border: 0; text-align: center; margin: 2.2em 0; }
+.prose hr::after { content: "✦  ✦  ✦"; color: var(--rose); letter-spacing: .4em; }
+.prose code { font-family: var(--mono); font-size: .82em; background: var(--chip); padding: .05em .35em; border-radius: 4px; }
+.prose > :first-child { margin-top: 0; }
+.prose figure { margin: 1.8em 0; display: grid; gap: .5rem; }
+.prose figure img { width: 100%; height: auto; border-radius: 12px; display: block; background: var(--line); }
+.prose figcaption { font-family: var(--ui); font-size: .85rem; color: var(--muted); font-style: italic; text-align: center; }
+.prose img.inl { max-height: 1.6em; vertical-align: middle; }
+.dropcap > p:first-of-type::first-letter { font-family: var(--display); float: left; font-size: 3.8em; line-height: .82; padding: .08em .12em 0 0; color: var(--rose); }
+.art-foot { margin-top: 2.5rem; padding-top: 1.1rem; border-top: 1.5px dashed var(--line); display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+
+/* Editor */
+.editor { display: grid; gap: 1.1rem; }
+.ed-bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
+.field { display: grid; gap: .35rem; min-width: 0; }
+.field > label, .lbl { font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.input, .area { width: 100%; background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: .7rem .9rem; font-family: var(--ui); }
+.input.big { font-family: var(--display); font-size: 1.9rem; }
+.area { min-height: 22rem; resize: vertical; line-height: 1.75; font-family: var(--text); }
+.input:focus, .area:focus { outline: none; border-color: var(--teal); }
+.area.drop { border-color: var(--rose); border-style: dashed; }
+.help { font-family: var(--mono); font-size: .72rem; color: var(--muted); line-height: 1.8; }
+.help code { background: var(--chip); padding: 0 .3em; border-radius: 3px; }
+.preview { background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 1.25rem 1.4rem; min-height: 22rem; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.actions .spacer { flex: 1; }
+.confirm { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; font-family: var(--ui); font-weight: 500; color: var(--rose); }
+.seg { display: inline-flex; background: var(--chip); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: .3rem .85rem; font-family: var(--ui); font-size: .82rem; cursor: pointer; color: var(--muted); border-radius: 999px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+.cover-box { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.cover-box img { width: 10rem; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; }
+.uploading { font-family: var(--mono); font-size: .74rem; color: var(--rose); }
+
+.settings { display: grid; gap: .8rem; background: var(--surface); border-radius: 14px; padding: 1.2rem; box-shadow: var(--shadow); margin-top: 1.5rem; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  background: var(--violet); color: var(--almond); font-family: var(--ui); font-weight: 600; font-size: .92rem;
+  padding: .6rem 1.2rem; border-radius: 999px; z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.2);
+}
+footer.site { border-top: 1.5px dashed var(--line); }
+footer.site .inner { padding-block: 1.5rem 2.5rem; font-family: var(--mono); font-size: .72rem; color: var(--muted); display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+@media (max-width: 520px) { body { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="band">
+  <svg class="route" viewBox="0 0 1200 320" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <path d="M620 260 C 720 180, 820 300, 920 200 S 1080 60, 1180 120" fill="none" stroke="#6B9080" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round"/>
+    <path d="M760 40 C 840 110, 960 40, 1040 110" fill="none" stroke="#D65780" stroke-opacity=".7" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <circle cx="620" cy="260" r="6" fill="#6B9080"/>
+    <circle cx="920" cy="200" r="5" fill="none" stroke="#EFD2CB" stroke-opacity=".6" stroke-width="2"/>
+    <circle cx="1180" cy="120" r="8" fill="#D65780"/>
+    <circle cx="1180" cy="120" r="16" fill="none" stroke="#D65780" stroke-opacity=".45" stroke-width="2"/>
+  </svg>
+  <div class="inner">
+    <div class="mast-top">
+      <span class="kicker">Putopisi &amp; bilješke s puta</span>
+      <div class="tools" id="tools" hidden>
+        <button class="btn on-band" id="btn-settings" type="button">Postavke</button>
+        <button class="btn primary" id="btn-new" type="button">Nova priča</button>
+      </div>
+    </div>
+    <h1><a href="#" id="blog-name">Pisaonica</a></h1>
+    <p class="tagline" id="blog-tagline">Mjesta, ljudi i putevi između njih.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="inner">
+  <section id="settings" class="settings" hidden>
+    <div class="field"><label for="set-name">Naziv bloga</label><input class="input" id="set-name" maxlength="60"></div>
+    <div class="field"><label for="set-tag">Podnaslov</label><input class="input" id="set-tag" maxlength="140"></div>
+    <div class="actions">
+      <button class="btn primary" id="set-save" type="button">Sačuvaj</button>
+      <button class="btn quiet" id="set-cancel" type="button">Zatvori</button>
+    </div>
+  </section>
+</div>
+
+<main class="inner" id="view"></main>
+
+<footer class="site"><div class="inner"><span id="foot"></span><span id="foot-places"></span></div></footer>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="file-img" accept="image/*" multiple hidden>
+<input type="file" id="file-cover" accept="image/*" hidden>
+
+<script>
+(() => {
+  const MONTHS = ["januara","februara","marta","aprila","maja","juna","jula","augusta","septembra","oktobra","novembra","decembra"];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const DEFAULT_BLOG = { name: "Pisaonica", tagline: "Mjesta, ljudi i putevi između njih." };
+
+  const state = {
+    db: null, assets: null, canEdit: false, loaded: false, slow: false, failed: false,
+    posts: new Map(), drafts: new Map(),
+    blog: { ...DEFAULT_BLOG },
+    view: { name: "list" }, filter: "sve", editing: null,
+  };
+
+  function fmtDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    return `${d.getDate()}. ${MONTHS[d.getMonth()]} ${d.getFullYear()}.`;
+  }
+  function words(t) { return (t || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").trim().split(/\s+/).filter(Boolean).length; }
+  function readMin(t) { return Math.max(1, Math.round(words(t) / 200)); }
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
+
+  const blobUrl = (id) => /^[A-Za-z0-9_-]+$/.test(id || "") ? "/_blob/" + id : "";
+  // Escape-first formatting: ## naslov, > citat, - lista, **masno**, *kurziv*, `kod`, [tekst](https://...), ![opis](/_blob/id), ---
+  function inline(s) {
+    return s
+      .replace(/!\[([^\]]*)\]\((\/_blob\/[A-Za-z0-9_-]+)\)/g, '<img class="inl" src="$2" alt="$1" loading="lazy">')
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  }
+  function md(src) {
+    const blocks = esc(src || "").replace(/\r/g, "").split(/\n\s*\n/);
+    return blocks.map(b => {
+      const t = b.trim();
+      if (!t) return "";
+      if (/^-{3,}$/.test(t)) return "<hr>";
+      if (t.startsWith("### ")) return `<h3>${inline(t.slice(4))}</h3>`;
+      if (t.startsWith("## ")) return `<h2>${inline(t.slice(3))}</h2>`;
+      if (t.startsWith("# ")) return `<h2>${inline(t.slice(2))}</h2>`;
+      const lines = t.split("\n");
+      if (lines.every(l => /^\s*!\[[^\]]*\]\(\/_blob\/[A-Za-z0-9_-]+\)\s*$/.test(l))) {
+        return lines.map(l => {
+          const m = /!\[([^\]]*)\]\((\/_blob\/[A-Za-z0-9_-]+)\)/.exec(l);
+          return `<figure><img src="${m[2]}" alt="${m[1]}" loading="lazy">${m[1] ? `<figcaption>${m[1]}</figcaption>` : ""}</figure>`;
+        }).join("");
+      }
+      if (lines.every(l => /^\s*[-*] /.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.replace(/^\s*[-*] /, ""))}</li>`).join("")}</ul>`;
+      if (lines.every(l => /^\s*\d+[.)] /.test(l))) return `<ol>${lines.map(l => `<li>${inline(l.replace(/^\s*\d+[.)] /, ""))}</li>`).join("")}</ol>`;
+      if (lines.every(l => l.startsWith("&gt;"))) return `<blockquote><p>${lines.map(l => inline(l.replace(/^&gt;\s?/, ""))).join("<br>")}</p></blockquote>`;
+      return `<p>${lines.map(inline).join("<br>")}</p>`;
+    }).join("");
+  }
+  function plain(src) {
+    return (src || "").replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/^#+\s/gm, "").replace(/^>\s?/gm, "").replace(/[*`]/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/^-{3,}$/gm, "").replace(/\s+/g, " ").trim();
+  }
+  function excerpt(src, n = 220) { const ex = plain(src); return ex.length > n ? ex.slice(0, n).replace(/\s\S*$/, "") + "…" : ex; }
+
+  let toastT;
+  function toast(msg) {
+    const t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2400);
+  }
+
+  function allItems() {
+    const out = [];
+    state.posts.forEach((d, id) => out.push({ id, ...d, status: "pub" }));
+    if (state.canEdit) state.drafts.forEach((d, id) => out.push({ id, ...d, status: "draft" }));
+    const key = (p) => p.publishedAt || p.updatedAt || p.createdAt || "";
+    out.sort((a, b) => key(b).localeCompare(key(a)));
+    return out;
+  }
+  function find(id) {
+    if (state.posts.has(id)) return { id, ...state.posts.get(id), status: "pub" };
+    if (state.drafts.has(id)) return { id, ...state.drafts.get(id), status: "draft" };
+    return null;
+  }
+  function places() {
+    const set = new Map();
+    state.posts.forEach(p => { const k = (p.place || "").trim(); if (k) set.set(k.toLowerCase(), k); });
+    return [...set.values()];
+  }
+
+  // ---------- Rendering ----------
+  function renderHeader() {
+    $("blog-name").textContent = state.blog.name || DEFAULT_BLOG.name;
+    $("blog-tagline").textContent = state.blog.tagline || "";
+    $("blog-tagline").hidden = !state.blog.tagline;
+    $("tools").hidden = !state.canEdit;
+    const n = state.posts.size, pl = places().length;
+    $("stats").innerHTML = n
+      ? `<span class="stat"><b>${n}</b> ${plural(n, "priča", "priče", "priča")}</span>${pl ? `<span class="stat"><b>${pl}</b> ${plural(pl, "mjesto", "mjesta", "mjesta")}</span>` : ""}`
+      : "";
+    $("foot").textContent = `© ${new Date().getFullYear()} ${state.blog.name || DEFAULT_BLOG.name}`;
+    const plist = places();
+    $("foot-places").textContent = plist.length ? plist.slice(0, 8).join(" → ") : "";
+  }
+
+  function render() {
+    renderHeader();
+    const v = state.view;
+    if (v.name === "edit") return renderEditor();
+    if (v.name === "post") return renderPost(v.id);
+    renderList();
+  }
+
+  function cardHTML(p, featured) {
+    const cov = blobUrl(p.cover);
+    const date = fmtDate(p.publishedAt || p.updatedAt || p.createdAt);
+    const pic = cov ? `<img class="pic" src="${cov}" alt="" loading="lazy">` : `<div class="ph">${esc(p.place || p.title || "Na putu")}</div>`;
+    return `<a class="card${featured ? " featured" : ""}" href="#p-${esc(p.id)}" data-open="${esc(p.id)}">
+      ${pic}
+      <div class="body">
+        ${featured ? `<span class="latest">Najnovija priča</span>` : ""}
+        ${p.place ? `<div><span class="stamp">${esc(p.place)}</span></div>` : ""}
+        <h2>${esc(p.title || "Bez naslova")}</h2>
+        ${excerpt(p.body) ? `<p class="excerpt">${esc(excerpt(p.body, featured ? 320 : 200))}</p>` : ""}
+        <div class="meta">${p.status === "draft" ? `<span class="badge">nacrt</span>` : ""}<span>${esc(date)}</span><span>${readMin(p.body)} min čitanja</span></div>
+      </div>
+    </a>`;
+  }
+
+  function renderList() {
+    const view = $("view");
+    const items = allItems();
+    const tags = [...new Set(items.flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, "bs"));
+    let shown = items;
+    if (state.filter === "nacrti") shown = items.filter(i => i.status === "draft");
+    else if (state.filter !== "sve") shown = items.filter(i => (i.tags || []).includes(state.filter));
+
+    let html = "";
+    if (items.length && (tags.length || (state.canEdit && state.drafts.size))) {
+      html += `<div class="filters" role="toolbar" aria-label="Filter">`;
+      html += `<button class="chip" data-filter="sve" aria-pressed="${state.filter === "sve"}">Sve priče</button>`;
+      if (state.canEdit && state.drafts.size) html += `<button class="chip" data-filter="nacrti" aria-pressed="${state.filter === "nacrti"}">Nacrti (${state.drafts.size})</button>`;
+      tags.forEach(t => html += `<button class="chip" data-filter="${esc(t)}" aria-pressed="${state.filter === t}">#${esc(t)}</button>`);
+      html += `</div>`;
+    }
+
+    if (!shown.length) {
+      if (!state.loaded && !state.failed) {
+        html += `<div class="empty"><p>${state.slow ? "Priče se još ne mogu učitati. Provjeri vezu, stranica će ih prikazati čim stignu." : "Učitavam priče…"}</p></div>`;
+      } else if (state.failed) {
+        html += `<div class="empty"><h2>Priče trenutno nisu dostupne</h2><p>Otvori stranicu ponovo malo kasnije.</p></div>`;
+      } else if (state.canEdit) {
+        html += `<div class="empty"><h2>Prvo putovanje čeka da bude zapisano</h2><p>Ovdje će se pojaviti tvoje priče kao razglednice, najnovija na vrhu. Nacrte vidiš samo ti dok ih ne objaviš.</p><button class="btn primary" data-act="new" type="button">Napiši prvu priču</button></div>`;
+      } else {
+        html += `<div class="empty"><h2>Još nema objavljenih priča</h2><p>Svrati ponovo uskoro.</p></div>`;
+      }
+    } else {
+      const [first, ...rest] = shown;
+      html += cardHTML(first, true);
+      if (rest.length) html += `<div class="grid">${rest.map(p => cardHTML(p, false)).join("")}</div>`;
+    }
+    if (state.loaded && state.slow) html += `<p class="notice">Prikaz možda nije najnoviji.</p>`;
+    view.innerHTML = html;
+  }
+
+  function renderPost(id) {
+    const view = $("view");
+    const p = find(id);
+    if (!p) {
+      view.innerHTML = `<div class="read"><button class="back" data-act="home" type="button">← Sve priče</button>
+        <div class="empty"><h2>${state.loaded ? "Ova priča ne postoji" : "Učitavam…"}</h2>${state.loaded ? "<p>Možda je obrisana ili vraćena u nacrte.</p>" : ""}</div></div>`;
+      return;
+    }
+    document.title = `${p.title || "Bez naslova"} · ${state.blog.name || DEFAULT_BLOG.name}`;
+    const cov = blobUrl(p.cover);
+    const edited = p.updatedAt && p.publishedAt && p.updatedAt.slice(0, 10) !== p.publishedAt.slice(0, 10);
+    view.innerHTML = `<div class="read">
+      <button class="back" data-act="home" type="button">← Sve priče</button>
+      <article class="article">
+        ${cov ? `<img class="hero-img" src="${cov}" alt="">` : ""}
+        ${p.place ? `<span class="stamp">${esc(p.place)}</span>` : ""}
+        <h1 class="title">${esc(p.title || "Bez naslova")}</h1>
+        <div class="meta" style="margin-bottom:2rem">${p.status === "draft" ? `<span class="badge">nacrt</span>` : ""}<span>${esc(fmtDate(p.publishedAt || p.createdAt))}</span><span>${readMin(p.body)} min čitanja</span><span>${words(p.body)} riječi</span></div>
+        <div class="prose dropcap">${md(p.body)}</div>
+        <div class="art-foot">
+          <div class="meta">${(p.tags || []).map(t => `<span class="tag">#${esc(t)}</span>`).join("")}${edited ? `<span>izmijenjeno ${esc(fmtDate(p.updatedAt))}</span>` : ""}</div>
+          ${state.canEdit ? `<button class="btn" data-act="edit" data-id="${esc(p.id)}" type="button">Uredi</button>` : ""}
+        </div>
+      </article></div>`;
+  }
+
+  function newDraftObj() { return { id: null, title: "", place: "", body: "", tags: "", cover: null, status: "new", mode: "write", confirm: false, busy: false, uploading: 0 }; }
+
+  // ---------- Images ----------
+  async function shrink(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const max = 2000, scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      if (scale === 1 && file.size < 1.5e6) { bmp.close?.(); return file; }
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+      c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); bmp.close?.();
+      const keepPng = file.type === "image/png" && file.size < 1.5e6;
+      const blob = await new Promise(r => c.toBlob(r, keepPng ? "image/png" : "image/jpeg", 0.86));
+      return blob && blob.size < file.size ? blob : file;
+    } catch { return file; }
+  }
+  async function uploadImage(file) {
+    if (!state.assets) { toast("Dodavanje slika ovdje nije dostupno."); return null; }
+    if (!/^image\//.test(file.type)) { toast("Izaberi sliku (JPG, PNG, WebP ili GIF)."); return null; }
+    const e = state.editing; e.uploading++; renderUploadState();
+    try {
+      const blob = await shrink(file);
+      const res = await state.assets.upload(blob);
+      return res.id;
+    } catch (err) {
+      toast(err?.code === "unsupported_type" && err.message ? err.message : "Slika nije dodana. Pokušaj ponovo.");
+      return null;
+    } finally { e.uploading--; renderUploadState(); }
+  }
+  function renderUploadState() {
+    const s = $("up-state"); if (!s || !state.editing) return;
+    s.hidden = !state.editing.uploading;
+    s.textContent = state.editing.uploading > 1 ? `Dodajem ${state.editing.uploading} slike…` : "Dodajem sliku…";
+    renderActions();
+  }
+  function insertAtCursor(text) {
+    const ta = $("ed-body"); if (!ta) return;
+    const st = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? st;
+    const before = ta.value.slice(0, st), after = ta.value.slice(en);
+    const pre = before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
+    const post = after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+    ta.value = before + pre + text + post + after;
+    const pos = (before + pre + text + post).length;
+    ta.setSelectionRange(pos, pos); ta.focus();
+    state.editing.body = ta.value;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  async function addBodyImages(files) {
+    for (const f of files) {
+      const id = await uploadImage(f);
+      if (id && state.editing) insertAtCursor(`![](/_blob/${id})`);
+    }
+  }
+
+  // ---------- Editor ----------
+  function renderEditor() {
+    const e = state.editing;
+    const view = $("view");
+    const isPub = e.status === "pub";
+    view.innerHTML = `<div class="read">
+      <button class="back" data-act="cancel" type="button">← Nazad</button>
+      <div class="editor">
+        <div class="ed-bar">
+          <span class="meta">${e.status === "new" ? "Nova priča" : isPub ? "Objavljena priča" : `<span class="badge">nacrt</span>`}<span id="wc">${words(e.body)} riječi · ${readMin(e.body)} min</span></span>
+          <div class="seg" role="group" aria-label="Način prikaza">
+            <button type="button" data-mode="write" aria-pressed="${e.mode === "write"}">Pisanje</button>
+            <button type="button" data-mode="preview" aria-pressed="${e.mode === "preview"}">Pregled</button>
+          </div>
+        </div>
+        <div class="field"><label for="ed-title">Naslov</label><input class="input big" id="ed-title" maxlength="160" placeholder="Naslov priče"></div>
+        <div class="row2">
+          <div class="field"><label for="ed-place">Mjesto</label><input class="input" id="ed-place" maxlength="60" placeholder="npr. Kotor, Crna Gora"></div>
+          <div class="field"><label for="ed-tags">Oznake</label><input class="input" id="ed-tags" placeholder="npr. more, hrana, vikend"></div>
+        </div>
+        <div class="field">
+          <span class="lbl">Naslovna slika</span>
+          <div class="cover-box">
+            ${blobUrl(e.cover) ? `<img src="${blobUrl(e.cover)}" alt="Naslovna slika">` : ""}
+            <button class="btn quiet" type="button" data-act="pick-cover">${e.cover ? "Promijeni" : "Izaberi sliku"}</button>
+            ${e.cover ? `<button class="btn quiet" type="button" data-act="rm-cover">Ukloni</button>` : ""}
+          </div>
+        </div>
+        <div class="field" ${e.mode === "preview" ? "hidden" : ""}>
+          <div class="ed-bar"><label class="lbl" for="ed-body">Priča</label>
+            <span class="actions"><span class="uploading" id="up-state" hidden></span><button class="btn quiet" type="button" data-act="pick-img">Dodaj sliku</button></span></div>
+          <textarea class="area" id="ed-body" placeholder="Opiši mjesto, ljude, ukuse i mirise tog puta… Sliku možeš i prevući ili zalijepiti ovdje."></textarea>
+          <div class="help">Prazan red = novi pasus · <code>![opis](…)</code> slika s opisom ispod · <code>## Podnaslov</code> · <code>**masno**</code> · <code>*kurziv*</code> · <code>&gt; citat</code> · <code>- stavka</code> · <code>[link](https://…)</code> · <code>---</code> razdjelnik</div>
+        </div>
+        <div class="preview prose dropcap" id="ed-preview" ${e.mode === "preview" ? "" : "hidden"}></div>
+        <div class="actions" id="ed-actions"></div>
+      </div></div>`;
+    $("ed-title").value = e.title;
+    $("ed-place").value = e.place;
+    $("ed-body").value = e.body;
+    $("ed-tags").value = e.tags;
+    if (e.mode === "preview") $("ed-preview").innerHTML = md(e.body) || `<p style="color:var(--muted)">Nema teksta za pregled.</p>`;
+    renderUploadState();
+    if (!state.assets) view.querySelectorAll('[data-act="pick-img"],[data-act="pick-cover"]').forEach(b => b.hidden = true);
+    if (e.status === "new" && e.mode === "write" && !e.title) $("ed-title").focus();
+  }
+
+  function renderActions() {
+    const e = state.editing; const box = $("ed-actions"); if (!box || !e) return;
+    const isPub = e.status === "pub";
+    const dis = e.busy || e.uploading ? "disabled" : "";
+    if (e.confirm) {
+      box.innerHTML = `<div class="confirm">Obrisati „${esc(e.title || "Bez naslova")}" zauvijek?
+        <button class="btn danger" data-act="del-yes" type="button" ${dis}>Da, obriši</button>
+        <button class="btn quiet" data-act="del-no" type="button">Odustani</button></div>`;
+      return;
+    }
+    box.innerHTML = isPub
+      ? `<button class="btn primary" data-act="save" type="button" ${dis}>Sačuvaj izmjene</button>
+         <button class="btn" data-act="unpublish" type="button" ${dis}>Vrati u nacrte</button>
+         <span class="spacer"></span>
+         <button class="btn danger" data-act="del" type="button" ${dis}>Obriši</button>`
+      : `<button class="btn primary" data-act="publish" type="button" ${dis}>Objavi</button>
+         <button class="btn" data-act="save" type="button" ${dis}>Sačuvaj nacrt</button>
+         <span class="spacer"></span>
+         ${e.status === "draft" ? `<button class="btn danger" data-act="del" type="button" ${dis}>Obriši</button>` : ""}`;
+  }
+
+  // ---------- Navigation ----------
+  function go(view, push = true) {
+    state.view = view;
+    if (view.name !== "post") document.title = "Pisaonica";
+    if (push) {
+      const h = view.name === "post" ? `#p-${view.id}` : "";
+      if (location.hash !== h) {
+        if (h) location.hash = h; else history.replaceState(null, "", location.pathname + location.search);
+      }
+    }
+    render();
+    window.scrollTo(0, 0);
+  }
+  function fromHash() {
+    const m = /^#p-([A-Za-z0-9_-]+)$/.exec(location.hash);
+    if (state.view.name === "edit") return;
+    state.view = m ? { name: "post", id: m[1] } : { name: "list" };
+    render();
+  }
+  window.addEventListener("hashchange", fromHash);
+
+  // ---------- Saving ----------
+  function collectEditor() {
+    const e = state.editing; if (!e) return;
+    if ($("ed-title")) e.title = $("ed-title").value.trim();
+    if ($("ed-place")) e.place = $("ed-place").value.trim();
+    if ($("ed-body")) e.body = $("ed-body").value;
+    if ($("ed-tags")) e.tags = $("ed-tags").value;
+  }
+  function tagList(s) { return [...new Set(s.split(",").map(t => t.trim().toLowerCase().replace(/^#/, "")).filter(Boolean))].slice(0, 8); }
+
+  async function persist(target) { // target: "draft" | "pub"
+    const e = state.editing;
+    collectEditor();
+    if (!e.title && !e.body.trim()) { toast("Dodaj naslov ili tekst prije čuvanja."); return; }
+    if (!state.db) { toast("Čuvanje trenutno nije dostupno."); return; }
+    e.busy = true; renderActions();
+    const now = new Date().toISOString();
+    const prev = e.id ? find(e.id) : null;
+    const id = e.id || state.db.collection("posts").doc().id;
+    const body = {
+      title: e.title, place: e.place, body: e.body, tags: tagList(e.tags), cover: e.cover || null,
+      createdAt: prev?.createdAt || now, updatedAt: now,
+    };
+    if (target === "pub") body.publishedAt = prev?.publishedAt || now;
+    else if (prev?.publishedAt) body.publishedAt = prev.publishedAt;
+    try {
+      await state.db.doc(`${target === "pub" ? "posts" : "drafts"}/${id}`).set(body);
+      const from = e.status === "pub" ? "posts" : e.status === "draft" ? "drafts" : null;
+      const to = target === "pub" ? "posts" : "drafts";
+      if (from && from !== to) await state.db.doc(`${from}/${id}`).delete();
+      const was = e.status;
+      e.id = id; e.status = target; e.busy = false;
+      if (target === "pub") {
+        toast(was === "pub" ? "Izmjene sačuvane" : "Objavljeno");
+        state.editing = null; go({ name: "post", id });
+      } else {
+        toast(was === "pub" ? "Vraćeno u nacrte" : "Nacrt sačuvan");
+        renderEditor();
+      }
+    } catch (err) {
+      e.busy = false; renderActions();
+      toast(err?.code === "quota_exceeded" ? "Prostor je pun. Obriši stare priče pa pokušaj ponovo." :
+            err?.code === "invalid_argument" ? "Nemaš dozvolu za uređivanje ovog bloga." :
+            "Čuvanje nije uspjelo. Pokušaj ponovo.");
+    }
+  }
+  async function remove() {
+    const e = state.editing;
+    e.busy = true; renderActions();
+    try {
+      await state.db.doc(`${e.status === "pub" ? "posts" : "drafts"}/${e.id}`).delete();
+      state.editing = null; toast("Priča obrisana"); go({ name: "list" });
+    } catch { e.busy = false; renderActions(); toast("Brisanje nije uspjelo. Pokušaj ponovo."); }
+  }
+
+  // ---------- Events ----------
+  function openNew() { state.editing = newDraftObj(); $("settings").hidden = true; go({ name: "edit" }, false); }
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-act],[data-open],[data-filter],[data-mode]");
+    if (!t) return;
+    if (t.dataset.open) { ev.preventDefault(); go({ name: "post", id: t.dataset.open }); return; }
+    if (t.dataset.filter) { state.filter = state.filter === t.dataset.filter && t.dataset.filter !== "sve" ? "sve" : t.dataset.filter; render(); return; }
+    if (t.dataset.mode) { collectEditor(); state.editing.mode = t.dataset.mode; renderEditor(); return; }
+    const a = t.dataset.act;
+    if (a === "home") go({ name: "list" });
+    else if (a === "new") openNew();
+    else if (a === "edit") {
+      const p = find(t.dataset.id); if (!p) return;
+      state.editing = { id: p.id, title: p.title || "", place: p.place || "", body: p.body || "", tags: (p.tags || []).join(", "), cover: p.cover || null, status: p.status, mode: "write", confirm: false, busy: false, uploading: 0 };
+      go({ name: "edit" }, false);
+    }
+    else if (a === "cancel") {
+      const e = state.editing; state.editing = null;
+      if (e?.id && find(e.id)) go({ name: "post", id: e.id }); else go({ name: "list" });
+    }
+    else if (a === "save") persist(state.editing.status === "pub" ? "pub" : "draft");
+    else if (a === "publish") persist("pub");
+    else if (a === "unpublish") persist("draft");
+    else if (a === "del") { collectEditor(); state.editing.confirm = true; renderActions(); }
+    else if (a === "del-no") { state.editing.confirm = false; renderActions(); }
+    else if (a === "del-yes") remove();
+    else if (a === "pick-img") $("file-img").click();
+    else if (a === "pick-cover") $("file-cover").click();
+    else if (a === "rm-cover") { collectEditor(); state.editing.cover = null; renderEditor(); }
+  });
+  document.addEventListener("input", (ev) => {
+    if (ev.target.id === "ed-body" && state.editing) {
+      state.editing.body = ev.target.value;
+      const wc = $("wc"); if (wc) wc.textContent = `${words(ev.target.value)} riječi · ${readMin(ev.target.value)} min`;
+    }
+  });
+  document.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s" && state.view.name === "edit") {
+      ev.preventDefault(); persist(state.editing.status === "pub" ? "pub" : "draft");
+    }
+  });
+  $("file-img").addEventListener("change", (ev) => {
+    const files = [...ev.target.files]; ev.target.value = "";
+    if (state.editing && files.length) addBodyImages(files);
+  });
+  $("file-cover").addEventListener("change", async (ev) => {
+    const f = ev.target.files[0]; ev.target.value = "";
+    if (!f || !state.editing) return;
+    collectEditor();
+    const id = await uploadImage(f);
+    if (id && state.editing) { collectEditor(); state.editing.cover = id; renderEditor(); }
+  });
+  document.addEventListener("paste", (ev) => {
+    if (ev.target.id !== "ed-body" || !state.assets) return;
+    const files = [...(ev.clipboardData?.files || [])].filter(f => f.type.startsWith("image/"));
+    if (files.length) { ev.preventDefault(); addBodyImages(files); }
+  });
+  document.addEventListener("dragover", (ev) => {
+    if (ev.target.id === "ed-body" && state.assets) { ev.preventDefault(); ev.target.classList.add("drop"); }
+  });
+  document.addEventListener("dragleave", (ev) => { if (ev.target.id === "ed-body") ev.target.classList.remove("drop"); });
+  document.addEventListener("drop", (ev) => {
+    if (ev.target.id !== "ed-body" || !state.assets) return;
+    ev.target.classList.remove("drop");
+    const files = [...(ev.dataTransfer?.files || [])].filter(f => f.type.startsWith("image/"));
+    if (files.length) { ev.preventDefault(); addBodyImages(files); }
+  });
+  $("btn-new").addEventListener("click", openNew);
+  $("blog-name").addEventListener("click", (ev) => { ev.preventDefault(); if (state.view.name !== "edit") go({ name: "list" }); });
+  $("btn-settings").addEventListener("click", () => {
+    const s = $("settings"); s.hidden = !s.hidden;
+    if (!s.hidden) { $("set-name").value = state.blog.name || ""; $("set-tag").value = state.blog.tagline || ""; $("set-name").focus(); }
+  });
+  $("set-cancel").addEventListener("click", () => $("settings").hidden = true);
+  $("set-save").addEventListener("click", async () => {
+    if (!state.db) return;
+    const blog = { name: $("set-name").value.trim() || DEFAULT_BLOG.name, tagline: $("set-tag").value.trim() };
+    try { await state.db.doc("meta/blog").set(blog); state.blog = blog; render(); $("settings").hidden = true; toast("Postavke sačuvane"); }
+    catch { toast("Postavke nisu sačuvane. Pokušaj ponovo."); }
+  });
+
+  // ---------- Boot ----------
+  fromHash();
+  (async () => {
+    try {
+      const user = await window.claude?.use?.("user");
+      state.canEdit = !!(user && await user.canEdit());
+    } catch { state.canEdit = false; }
+    if (state.canEdit) {
+      try { state.assets = await window.claude?.use?.("assets"); } catch { state.assets = null; }
+    }
+    render();
+
+    let db = null;
+    try { db = await window.claude?.use?.("db"); } catch { db = null; }
+    if (!db) { state.failed = true; render(); return; }
+    state.db = db;
+
+    let pending = 2 + (state.canEdit ? 1 : 0);
+    const timer = setTimeout(() => { state.slow = true; render(); }, 10000);
+    const settle = (snap) => {
+      if (snap.metadata.fromCache) return;
+      if (--pending <= 0 && !state.loaded) { state.loaded = true; state.slow = false; clearTimeout(timer); }
+    };
+    const onErr = () => { clearTimeout(timer); state.loaded = true; render(); };
+    const refresh = () => { if (state.view.name !== "edit") render(); else renderHeader(); };
+    const sync = (map) => (snap) => {
+      map.clear(); snap.docs.forEach(d => map.set(d.id, d.data()));
+      settle(snap); refresh();
+    };
+    db.collection("posts").onSnapshot(sync(state.posts), onErr);
+    if (state.canEdit) db.collection("drafts").onSnapshot(sync(state.drafts), onErr);
+    db.doc("meta/blog").onSnapshot((snap) => {
+      if (snap.exists) state.blog = { ...state.blog, ...snap.data() };
+      settle(snap); refresh();
+    }, onErr);
+  })();
+})();
+</script>
